@@ -2040,4 +2040,40 @@ func TestCompactShortFlagLongOptionPrecedence(t *testing.T) {
 	assert.Equal(t, "", argsCompact.Something)
 }
 
+func TestCompactShortFlagValueWithEquals(t *testing.T) {
+	for _, cmdline := range []string{"-shello=world", "-s=hello=world", "-s hello=world"} {
+		var args struct {
+			S string `arg:"-s,compact"`
+		}
+		err := parse(cmdline, &args)
+		require.NoError(t, err, "input: %s", cmdline)
+		assert.Equal(t, "hello=world", args.S, "input: %s", cmdline)
+	}
+
+	// Exact option lookup takes precedence over compact fallback when '=' is present
+	var argsPrecedence struct {
+		S      string `arg:"-s,compact"`
+		Shello string
+	}
+	err := parse("-shello=world", &argsPrecedence)
+	require.NoError(t, err)
+	assert.Equal(t, "", argsPrecedence.S)
+	assert.Equal(t, "world", argsPrecedence.Shello)
+
+	// Unicode compact short flag with '=' in attached value
+	var argsUnicode struct {
+		Han string `arg:"-汉,compact"`
+	}
+	err = parse("-汉hello=world", &argsUnicode)
+	require.NoError(t, err)
+	assert.Equal(t, "hello=world", argsUnicode.Han)
+
+	// Non-compact short flag must still reject attached value containing '='
+	var argsNonCompact struct {
+		S string `arg:"-s"`
+	}
+	err = parse("-shello=world", &argsNonCompact)
+	assert.Error(t, err)
+}
+
 

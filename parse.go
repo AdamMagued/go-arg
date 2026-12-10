@@ -752,7 +752,7 @@ func (p *Parser) process(args []string) error {
 		}
 
 		// if no exact match was found, check for compact short flag syntax, e.g. -c10 or -汉10
-		if spec == nil && strings.HasPrefix(arg, "-") && !strings.HasPrefix(arg, "--") && !strings.Contains(arg, "=") {
+		if spec == nil && strings.HasPrefix(arg, "-") && !strings.HasPrefix(arg, "--") {
 			r, size := utf8.DecodeRuneInString(arg[1:])
 			if r != utf8.RuneError && size > 0 && len(arg) > 1+size {
 				shortChar := string(r)
